@@ -1,0 +1,2633 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Judgmental Houseplant Hydration</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23fbf5e9'/%3E%3Cpath d='M32 36 C24 28 14 22 18 12 C21 6 30 9 32 18 C34 9 43 6 46 12 C50 22 40 28 32 36 Z' fill='%233d7a47' stroke='%23254f2c' stroke-width='2.5'/%3E%3Cpath d='M21 38 L43 38 L39 56 L25 56 Z' fill='%23c86441' stroke='%238c3f24' stroke-width='2.5' stroke-linejoin='round'/%3E%3Crect x='18' y='35' width='28' height='6' rx='2' fill='%23d97450' stroke='%238c3f24' stroke-width='2.5'/%3E%3Cpath d='M26 45 L30 47 M38 45 L34 47' stroke='%232a1d17' stroke-width='2.2' stroke-linecap='round'/%3E%3Ccircle cx='28' cy='48.5' r='1.5' fill='%232a1d17'/%3E%3Ccircle cx='36' cy='48.5' r='1.5' fill='%232a1d17'/%3E%3Cpath d='M28 52.5 Q32 50 36 52.5' fill='none' stroke='%232a1d17' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --cream: #fcf7ec;
+      --cream-glass: rgba(255, 250, 240, 0.86);
+      --ink: #2c241e;
+      --muted: #6e5f53;
+      --terracotta: #c86441;
+      --leaf: #3b7a47;
+      --leaf-dark: #254f2c;
+      --gold: #d49b38;
+      --danger: #c43b3b;
+      --water: #3a9ad9;
+      --border: rgba(44, 36, 30, 0.14);
+      --shadow: 0 10px 28px rgba(54, 38, 22, 0.13);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background: #f5ead6;
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Georgia, sans-serif;
+      touch-action: none;
+    }
+
+    #stage {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100dvh;
+      display: block;
+      cursor: grab;
+    }
+    #stage.dragging {
+      cursor: grabbing;
+    }
+
+    /* Top HUD */
+    .hud-top {
+      position: fixed;
+      top: max(12px, env(safe-area-inset-top));
+      left: 12px;
+      right: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      pointer-events: none;
+      z-index: 20;
+    }
+
+    .card {
+      pointer-events: auto;
+      background: var(--cream-glass);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      box-shadow: var(--shadow);
+      padding: 10px 14px;
+    }
+
+    .title-card {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      max-width: 280px;
+    }
+
+    .title-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+    }
+
+    .mood-pill {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #e9e2d2;
+      color: var(--ink);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      transition: background 0.25s, color 0.25s;
+    }
+    .mood-pill.happy { background: #d4edd9; color: #1f5c2e; }
+    .mood-pill.cold { background: #d3eefc; color: #15557a; }
+    .mood-pill.hot { background: #fde0d9; color: #9c2b17; }
+    .mood-pill.drama { background: #f8d4d4; color: #8c1d1d; }
+    .mood-pill.enlightened { background: #fef0c2; color: #7a5600; }
+
+    .subtitle {
+      font-size: 11.5px;
+      color: var(--muted);
+      line-height: 1.25;
+    }
+
+    .meters-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .meters-card {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 8px 14px;
+    }
+
+    .meter-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 110px;
+    }
+
+    .meter-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      color: var(--muted);
+    }
+    .meter-label span:last-child {
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .meter-track {
+      position: relative;
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(44, 36, 30, 0.11);
+      overflow: hidden;
+    }
+
+    .meter-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      transition: width 0.15s ease-out, background 0.25s;
+    }
+
+    .meter-fill.hydration {
+      background: linear-gradient(90deg, #56b4e9, #3b9c6e);
+    }
+    .meter-fill.hydration.over {
+      background: linear-gradient(90deg, #3a9ad9, #c43b3b);
+    }
+    .meter-fill.drama {
+      background: linear-gradient(90deg, #e0a93b, #d9523b, #a81c2e);
+    }
+
+    .icon-btn-group {
+      display: flex;
+      gap: 6px;
+      pointer-events: auto;
+    }
+
+    .btn {
+      pointer-events: auto;
+      appearance: none;
+      border: 1.5px solid var(--border);
+      background: var(--cream-glass);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 8px 11px;
+      border-radius: 12px;
+      cursor: pointer;
+      box-shadow: var(--shadow);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: transform 0.12s, background 0.18s, border-color 0.18s;
+    }
+    .btn:hover { transform: translateY(-1px); background: #fffdf8; }
+    .btn:active { transform: translateY(1px) scale(0.98); }
+    .btn.active {
+      background: #2f5e39;
+      color: #fff;
+      border-color: #214428;
+    }
+
+    /* Plant Speech Bubble */
+    .speech-anchor {
+      position: fixed;
+      left: 50%;
+      top: 100px;
+      transform: translateX(-50%);
+      z-index: 15;
+      pointer-events: none;
+      width: min(440px, calc(100vw - 32px));
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .speech-bubble {
+      position: relative;
+      background: #fffdf9;
+      border: 2px solid var(--ink);
+      border-radius: 20px;
+      padding: 12px 18px;
+      box-shadow: 0 12px 26px rgba(44, 36, 30, 0.16);
+      font-size: 15px;
+      font-weight: 700;
+      line-height: 1.35;
+      text-align: center;
+      color: var(--ink);
+      max-width: 100%;
+      transition: transform 0.18s cubic-bezier(0.22, 1.4, 0.36, 1), border-color 0.2s, background 0.2s;
+    }
+    .speech-bubble.pop {
+      transform: scale(1.05);
+    }
+    .speech-bubble.dramatic {
+      background: #fff2f0;
+      border-color: #9e2222;
+      color: #6b1111;
+    }
+    .speech-bubble.cold {
+      background: #f0f9ff;
+      border-color: #1c6a96;
+      color: #0e4463;
+    }
+    .speech-bubble.enlightened {
+      background: #fffbeb;
+      border-color: #b88214;
+      color: #5c3d00;
+    }
+    .speech-bubble::after {
+      content: "";
+      position: absolute;
+      bottom: -11px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 0;
+      height: 0;
+      border-left: 10px solid transparent;
+      border-right: 10px solid transparent;
+      border-top: 11px solid var(--ink);
+    }
+    .speech-bubble.dramatic::after { border-top-color: #9e2222; }
+    .speech-bubble.cold::after { border-top-color: #1c6a96; }
+    .speech-bubble.enlightened::after { border-top-color: #b88214; }
+
+    .critique-sublog {
+      margin-top: 12px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+      background: rgba(255, 250, 240, 0.72);
+      padding: 3px 10px;
+      border-radius: 999px;
+      max-width: 90%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      opacity: 0.85;
+    }
+
+    /* Bottom Dock */
+    .hud-bottom {
+      position: fixed;
+      bottom: max(12px, env(safe-area-inset-bottom));
+      left: 12px;
+      right: 12px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-end;
+      gap: 10px;
+      flex-wrap: wrap;
+      pointer-events: none;
+      z-index: 20;
+    }
+
+    .temp-dock {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 9px 12px;
+    }
+
+    .dock-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 10.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+    }
+
+    .temp-pills {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .temp-btn {
+      appearance: none;
+      border: 1.5px solid var(--border);
+      background: rgba(255, 255, 255, 0.72);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 6px 9px;
+      border-radius: 10px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: transform 0.12s, background 0.15s, border-color 0.15s;
+    }
+    .temp-btn:hover { background: #fff; transform: translateY(-1px); }
+    .temp-btn.active {
+      background: var(--ink);
+      color: #fff;
+      border-color: var(--ink);
+    }
+    .temp-btn[data-temp="ice"].active { background: #1d6fa3; border-color: #145178; }
+    .temp-btn[data-temp="tap"].active { background: #596b75; border-color: #3d4b52; }
+    .temp-btn[data-temp="lukewarm"].active { background: #2e7d52; border-color: #1e5738; }
+    .temp-btn[data-temp="evian"].active { background: #3688b5; border-color: #216185; }
+    .temp-btn[data-temp="tea"].active { background: #b54026; border-color: #872b17; }
+
+    .tilt-dock {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 9px 14px;
+    }
+
+    .tilt-slider-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 165px;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(44, 36, 30, 0.15);
+      outline: none;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--terracotta);
+      border: 2.5px solid #fffdf8;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.25);
+      cursor: grab;
+    }
+    input[type="range"]::-moz-range-thumb {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--terracotta);
+      border: 2.5px solid #fffdf8;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.25);
+      cursor: grab;
+    }
+
+    .pour-hold-btn {
+      appearance: none;
+      border: 2px solid #215b7d;
+      background: linear-gradient(180deg, #43a6df, #2a7fb2);
+      color: #fff;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 800;
+      padding: 10px 14px;
+      border-radius: 12px;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(42, 127, 178, 0.35);
+      transition: transform 0.1s, filter 0.15s;
+      white-space: nowrap;
+    }
+    .pour-hold-btn:active, .pour-hold-btn.pouring {
+      transform: scale(0.96);
+      filter: brightness(1.08);
+    }
+
+    /* Final Will & Testament / Betrayal Overlay */
+    .will-modal {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: rgba(16, 12, 10, 0.56);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      z-index: 40;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.4s ease;
+    }
+    .will-modal.visible {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .will-paper {
+      background: #fdf6e4;
+      border: 2.5px solid #3a2a1d;
+      border-radius: 18px;
+      max-width: 440px;
+      width: 100%;
+      padding: 24px 24px 20px;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.45);
+      text-align: center;
+      position: relative;
+      transform: translateY(14px) scale(0.96);
+      transition: transform 0.4s cubic-bezier(0.22, 1.3, 0.36, 1);
+    }
+    .will-modal.visible .will-paper {
+      transform: translateY(0) scale(1);
+    }
+
+    .will-seal {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: #8f1d1d;
+      border: 1.5px solid #8f1d1d;
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    .will-title {
+      font-family: Georgia, serif;
+      font-size: 22px;
+      font-weight: 700;
+      margin: 0 0 10px;
+      color: #241911;
+    }
+
+    .will-cause {
+      font-size: 12px;
+      font-weight: 700;
+      color: #8f1d1d;
+      margin-bottom: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .will-body {
+      font-family: Georgia, serif;
+      font-style: italic;
+      font-size: 15px;
+      line-height: 1.5;
+      color: #3d2e22;
+      background: rgba(44, 36, 30, 0.05);
+      border-left: 3px solid #c86441;
+      padding: 12px 14px;
+      border-radius: 0 10px 10px 0;
+      text-align: left;
+      margin-bottom: 18px;
+    }
+
+    .funeral-btn {
+      appearance: none;
+      border: none;
+      background: #2f5e39;
+      color: #fff;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 800;
+      padding: 12px 22px;
+      border-radius: 12px;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(47, 94, 57, 0.35);
+      transition: transform 0.12s, background 0.18s;
+    }
+    .funeral-btn:hover { background: #387044; transform: translateY(-1px); }
+
+    @media (max-width: 720px) {
+      .hud-top {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .title-card {
+        max-width: none;
+        padding: 8px 12px;
+      }
+      .subtitle { display: none; }
+      .meters-actions {
+        justify-content: space-between;
+      }
+      .meters-card {
+        flex: 1;
+        padding: 7px 10px;
+        gap: 10px;
+      }
+      .meter-group { min-width: 82px; flex: 1; }
+      .speech-anchor { top: 122px; }
+      .speech-bubble { font-size: 13.5px; padding: 9px 13px; }
+      .hud-bottom { gap: 6px; }
+      .temp-dock, .tilt-dock { padding: 7px 10px; }
+      .temp-btn { font-size: 11px; padding: 5px 7px; }
+      .tilt-slider-wrap { min-width: 125px; }
+      .pour-hold-btn { padding: 9px 11px; font-size: 11.5px; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="stage"></canvas>
+
+  <header class="hud-top">
+    <div class="card title-card">
+      <div class="title-row">
+        <h1>Ficus Lyrata Esq.</h1>
+        <span id="mood-pill" class="mood-pill">Skeptical</span>
+      </div>
+      <div class="subtitle">Drag watering can · Scroll or slide to tilt · Tap pot/bug for secrets</div>
+    </div>
+
+    <div class="meters-actions">
+      <div class="card meters-card">
+        <div class="meter-group">
+          <div class="meter-label">
+            <span>Hydration</span>
+            <span id="hyd-val">22%</span>
+          </div>
+          <div class="meter-track">
+            <div id="hyd-bar" class="meter-fill hydration" style="width: 22%"></div>
+          </div>
+        </div>
+        <div class="meter-group">
+          <div class="meter-label">
+            <span>Betrayal</span>
+            <span id="drama-val">10%</span>
+          </div>
+          <div class="meter-track">
+            <div id="drama-bar" class="meter-fill drama" style="width: 10%"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="icon-btn-group">
+        <button id="serenade-btn" class="btn" title="Whisper & Serenade (Easter Egg)">🎵 Serenade</button>
+        <button id="mute-btn" class="btn" title="Toggle Sound">🔊 Sound</button>
+        <button id="reset-btn" class="btn" title="Replace Plant">🪴 Reset</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="speech-anchor">
+    <div id="speech-bubble" class="speech-bubble">
+      “Oh, you finally remembered I exist. Let's see your pour technique.”
+    </div>
+    <div id="critique-sublog" class="critique-sublog">Awaiting hydration audit…</div>
+  </div>
+
+  <footer class="hud-bottom">
+    <div class="card temp-dock">
+      <div class="dock-header">
+        <span>Water Temperature</span>
+        <span id="temp-readout">20°C · Unfiltered</span>
+      </div>
+      <div class="temp-pills">
+        <button class="temp-btn" data-temp="ice">❄️ Ice Cold</button>
+        <button class="temp-btn active" data-temp="tap">🚰 Tepid Tap</button>
+        <button class="temp-btn" data-temp="lukewarm">🌿 Lukewarm</button>
+        <button class="temp-btn" data-temp="evian">🫧 Sparkling Evian</button>
+        <button class="temp-btn" data-temp="tea">🫖 Scalding Tea</button>
+      </div>
+    </div>
+
+    <div class="card tilt-dock">
+      <div class="tilt-slider-wrap">
+        <div class="dock-header">
+          <span>Pour Tilt Angle</span>
+          <span id="tilt-readout">0° · Upright</span>
+        </div>
+        <input id="tilt-slider" type="range" min="0" max="85" value="0" />
+      </div>
+      <button id="pour-hold-btn" class="pour-hold-btn">💧 Hold to Pour</button>
+    </div>
+  </footer>
+
+  <div id="will-modal" class="will-modal" role="dialog" aria-modal="true">
+    <div class="will-paper">
+      <div class="will-seal">Last Will &amp; Testament</div>
+      <h2 class="will-title">Theatrical Betrayal Complete</h2>
+      <div id="will-cause" class="will-cause">Cause of Demise: Municipal Neglect</div>
+      <div id="will-body" class="will-body">
+        “I leave my terracotta estate to the pigeon on the fire escape. Do not pretend to cry; you held the can like an amateur.”
+      </div>
+      <button id="funeral-reset-btn" class="funeral-btn">🪴 New Plant (After Funeral)</button>
+    </div>
+  </div>
+
+  <script>
+  (() => {
+    "use strict";
+
+    // =========================================================
+    // 1. PROCEDURAL WEB AUDIO ENGINE
+    // =========================================================
+    class SoundEngine {
+      constructor() {
+        this.ctx = null;
+        this.muted = false;
+        this.master = null;
+        this.streamGain = null;
+        this.streamFilter = null;
+        this.steamGain = null;
+        this.serenadeTimer = null;
+        this.serenadeStep = 0;
+        this.serenadeOn = false;
+        this.lastPlinkAt = 0;
+        this.lastFizzAt = 0;
+      }
+
+      unlock() {
+        if (!this.ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return;
+          this.ctx = new AC();
+          this.master = this.ctx.createGain();
+          this.master.gain.value = this.muted ? 0 : 0.72;
+          this.master.connect(this.ctx.destination);
+          this._buildStreamNodes();
+        }
+        if (this.ctx && this.ctx.state === "suspended") {
+          this.ctx.resume().catch(() => {});
+        }
+      }
+
+      _createNoiseBuffer(seconds = 2) {
+        const sr = this.ctx.sampleRate;
+        const len = Math.floor(sr * seconds);
+        const buf = this.ctx.createBuffer(1, len, sr);
+        const data = buf.getChannelData(0);
+        let b0 = 0, b1 = 0, b2 = 0;
+        for (let i = 0; i < len; i++) {
+          const white = Math.random() * 2 - 1;
+          b0 = 0.997 * b0 + white * 0.029;
+          b1 = 0.985 * b1 + white * 0.032;
+          b2 = 0.950 * b2 + white * 0.048;
+          data[i] = (b0 + b1 + b2 + white * 0.18) * 1.6;
+        }
+        return buf;
+      }
+
+      _buildStreamNodes() {
+        const noiseBuf = this._createNoiseBuffer(2.5);
+
+        const src = this.ctx.createBufferSource();
+        src.buffer = noiseBuf;
+        src.loop = true;
+
+        this.streamFilter = this.ctx.createBiquadFilter();
+        this.streamFilter.type = "bandpass";
+        this.streamFilter.frequency.value = 900;
+        this.streamFilter.Q.value = 1.6;
+
+        this.streamGain = this.ctx.createGain();
+        this.streamGain.gain.value = 0;
+
+        src.connect(this.streamFilter);
+        this.streamFilter.connect(this.streamGain);
+        this.streamGain.connect(this.master);
+        src.start();
+
+        // High steam hiss for Scalding Tea / Ice Cold
+        const steamSrc = this.ctx.createBufferSource();
+        steamSrc.buffer = noiseBuf;
+        steamSrc.loop = true;
+
+        const hp = this.ctx.createBiquadFilter();
+        hp.type = "highpass";
+        hp.frequency.value = 3400;
+
+        this.steamGain = this.ctx.createGain();
+        this.steamGain.gain.value = 0;
+
+        steamSrc.connect(hp);
+        hp.connect(this.steamGain);
+        this.steamGain.connect(this.master);
+        steamSrc.start();
+      }
+
+      setMuted(m) {
+        this.muted = m;
+        if (this.master && this.ctx) {
+          this.master.gain.setTargetAtTime(m ? 0 : 0.72, this.ctx.currentTime, 0.03);
+        }
+      }
+
+      updateStream(rate, tempKey) {
+        if (!this.ctx || !this.streamGain) return;
+        const t = this.ctx.currentTime;
+        const clamped = Math.max(0, Math.min(1, rate));
+
+        let baseFreq = 820;
+        let steamLevel = 0;
+        if (tempKey === "ice") { baseFreq = 1350; steamLevel = clamped * 0.04; }
+        else if (tempKey === "tap") { baseFreq = 860; }
+        else if (tempKey === "lukewarm") { baseFreq = 680; }
+        else if (tempKey === "evian") { baseFreq = 1120; }
+        else if (tempKey === "tea") { baseFreq = 1050; steamLevel = clamped * 0.14; }
+
+        this.streamFilter.frequency.setTargetAtTime(baseFreq + clamped * 640, t, 0.06);
+        this.streamGain.gain.setTargetAtTime(clamped * 0.22, t, 0.05);
+        this.steamGain.gain.setTargetAtTime(steamLevel, t, 0.08);
+
+        if (tempKey === "evian" && clamped > 0.08 && t - this.lastFizzAt > 0.045) {
+          this.lastFizzAt = t;
+          if (Math.random() < 0.7) this.playFizzPop();
+        }
+      }
+
+      playFizzPop() {
+        if (!this.ctx || this.muted) return;
+        const t = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const g = this.ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(1900 + Math.random() * 2400, t);
+        osc.frequency.exponentialRampToValueAtTime(4200, t + 0.025);
+        g.gain.setValueAtTime(0.035, t);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + 0.03);
+        osc.connect(g);
+        g.connect(this.master);
+        osc.start(t);
+        osc.stop(t + 0.032);
+      }
+
+      playDroplet(surface, tempKey) {
+        if (!this.ctx || this.muted) return;
+        const now = this.ctx.currentTime;
+        if (now - this.lastPlinkAt < 0.045) return;
+        this.lastPlinkAt = now;
+
+        const osc = this.ctx.createOscillator();
+        const g = this.ctx.createGain();
+        let f0 = 520;
+        let f1 = 980;
+        let dur = 0.08;
+        let vol = 0.07;
+
+        if (surface === "soil") {
+          f0 = (tempKey === "ice" ? 680 : tempKey === "tea" ? 410 : 500) + Math.random() * 190;
+          f1 = f0 * 1.75;
+          osc.type = "sine";
+        } else if (surface === "leaf") {
+          f0 = 260 + Math.random() * 90;
+          f1 = 150;
+          dur = 0.065;
+          vol = 0.085;
+          osc.type = "triangle";
+        } else {
+          // floor / saucer splash
+          f0 = 760 + Math.random() * 260;
+          f1 = 420;
+          dur = 0.055;
+          vol = 0.05;
+          osc.type = "sine";
+        }
+
+        osc.frequency.setValueAtTime(f0, now);
+        osc.frequency.exponentialRampToValueAtTime(f1, now + dur);
+        g.gain.setValueAtTime(vol, now);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+
+        osc.connect(g);
+        g.connect(this.master);
+        osc.start(now);
+        osc.stop(now + dur + 0.01);
+      }
+
+      playGasp(pitch = 1) {
+        if (!this.ctx || this.muted) return;
+        const t = this.ctx.currentTime;
+
+        // Formant inhaled breath + shocked squeak
+        const osc = this.ctx.createOscillator();
+        const f = this.ctx.createBiquadFilter();
+        const g = this.ctx.createGain();
+
+        osc.type = "sawtooth";
+        osc.frequency.setValueAtTime(360 * pitch, t);
+        osc.frequency.exponentialRampToValueAtTime(720 * pitch, t + 0.14);
+        osc.frequency.exponentialRampToValueAtTime(510 * pitch, t + 0.28);
+
+        f.type = "bandpass";
+        f.frequency.setValueAtTime(1200, t);
+        f.frequency.exponentialRampToValueAtTime(2100, t + 0.18);
+        f.Q.value = 3.2;
+
+        g.gain.setValueAtTime(0.001, t);
+        g.gain.linearRampToValueAtTime(0.14, t + 0.05);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + 0.32);
+
+        osc.connect(f);
+        f.connect(g);
+        g.connect(this.master);
+        osc.start(t);
+        osc.stop(t + 0.34);
+      }
+
+      playSigh() {
+        if (!this.ctx || this.muted) return;
+        const t = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const f = this.ctx.createBiquadFilter();
+        const g = this.ctx.createGain();
+
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(320, t);
+        osc.frequency.exponentialRampToValueAtTime(185, t + 0.42);
+
+        f.type = "lowpass";
+        f.frequency.setValueAtTime(950, t);
+        f.frequency.exponentialRampToValueAtTime(380, t + 0.42);
+
+        g.gain.setValueAtTime(0.001, t);
+        g.gain.linearRampToValueAtTime(0.13, t + 0.06);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + 0.45);
+
+        osc.connect(f);
+        f.connect(g);
+        g.connect(this.master);
+        osc.start(t);
+        osc.stop(t + 0.46);
+      }
+
+      playBetrayalChord(fatal = false) {
+        if (!this.ctx || this.muted) return;
+        const t = this.ctx.currentTime;
+        // Dramatic soap-opera diminished/minor organ sting
+        const notes = fatal ? [146.83, 174.61, 207.65, 293.66, 349.23] : [220, 261.63, 311.13, 415.30];
+        notes.forEach((freq, idx) => {
+          const osc = this.ctx.createOscillator();
+          const g = this.ctx.createGain();
+          osc.type = idx % 2 === 0 ? "sawtooth" : "triangle";
+          osc.frequency.setValueAtTime(freq, t);
+          if (fatal) osc.frequency.exponentialRampToValueAtTime(freq * 0.94, t + 1.8);
+
+          const lp = this.ctx.createBiquadFilter();
+          lp.type = "lowpass";
+          lp.frequency.setValueAtTime(1800, t);
+          lp.frequency.exponentialRampToValueAtTime(420, t + (fatal ? 1.8 : 0.7));
+
+          const dur = fatal ? 1.85 : 0.75;
+          g.gain.setValueAtTime(0.001, t);
+          g.gain.linearRampToValueAtTime(0.075, t + 0.04);
+          g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+
+          osc.connect(lp);
+          lp.connect(g);
+          g.connect(this.master);
+          osc.start(t);
+          osc.stop(t + dur + 0.05);
+        });
+
+        if (fatal) {
+          this.playWiltCrunch();
+        }
+      }
+
+      playWiltCrunch() {
+        if (!this.ctx || this.muted) return;
+        const t = this.ctx.currentTime;
+        const buf = this._createNoiseBuffer(0.6);
+        for (let i = 0; i < 4; i++) {
+          const src = this.ctx.createBufferSource();
+          src.buffer = buf;
+          const bp = this.ctx.createBiquadFilter();
+          bp.type = "bandpass";
+          bp.frequency.setValueAtTime(1600 - i * 280, t + i * 0.11);
+          bp.Q.value = 3;
+          const g = this.ctx.createGain();
+          g.gain.setValueAtTime(0.14, t + i * 0.11);
+          g.gain.exponentialRampToValueAtTime(0.0001, t + i * 0.11 + 0.14);
+          src.connect(bp);
+          bp.connect(g);
+          g.connect(this.master);
+          src.start(t + i * 0.11);
+          src.stop(t + i * 0.11 + 0.15);
+        }
+      }
+
+      playCheerfulChime(enlightened = false) {
+        if (!this.ctx || this.muted) return;
+        const t = this.ctx.currentTime;
+        const notes = enlightened ? [523.25, 659.25, 783.99, 1046.5, 1318.5] : [523.25, 659.25, 783.99];
+        notes.forEach((freq, i) => {
+          const osc = this.ctx.createOscillator();
+          const g = this.ctx.createGain();
+          osc.type = "sine";
+          const start = t + i * 0.085;
+          osc.frequency.setValueAtTime(freq, start);
+          g.gain.setValueAtTime(0.001, start);
+          g.gain.linearRampToValueAtTime(0.1, start + 0.02);
+          g.gain.exponentialRampToValueAtTime(0.0001, start + 0.55);
+          osc.connect(g);
+          g.connect(this.master);
+          osc.start(start);
+          osc.stop(start + 0.58);
+        });
+      }
+
+      toggleSerenade(on) {
+        this.serenadeOn = on;
+        if (this.serenadeTimer) {
+          clearInterval(this.serenadeTimer);
+          this.serenadeTimer = null;
+        }
+        if (on) {
+          const scale = [261.63, 329.63, 392.0, 493.88, 523.25, 493.88, 392.0, 329.63];
+          const playStep = () => {
+            if (!this.ctx || this.muted || !this.serenadeOn) return;
+            const t = this.ctx.currentTime;
+            const freq = scale[this.serenadeStep % scale.length];
+            this.serenadeStep++;
+            const osc = this.ctx.createOscillator();
+            const g = this.ctx.createGain();
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(freq, t);
+            g.gain.setValueAtTime(0.001, t);
+            g.gain.linearRampToValueAtTime(0.065, t + 0.04);
+            g.gain.exponentialRampToValueAtTime(0.0001, t + 0.52);
+            osc.connect(g);
+            g.connect(this.master);
+            osc.start(t);
+            osc.stop(t + 0.55);
+          };
+          playStep();
+          this.serenadeTimer = setInterval(playStep, 390);
+        }
+      }
+    }
+
+    const audio = new SoundEngine();
+
+    // =========================================================
+    // 2. DATA & COMEDY SCRIPTING
+    // =========================================================
+    const TEMPS = {
+      ice: {
+        label: "Ice Cold",
+        readout: "2°C · Glacial Shock",
+        dropColor: "rgba(155, 224, 255, 0.92)",
+        streamColor: "rgba(170, 230, 255, 0.72)",
+        hydMult: 0.75,
+        dramaRate: 13.5,
+        shiver: 1
+      },
+      tap: {
+        label: "Tepid Tap",
+        readout: "20°C · Unfiltered",
+        dropColor: "rgba(84, 173, 235, 0.88)",
+        streamColor: "rgba(92, 180, 240, 0.65)",
+        hydMult: 0.95,
+        dramaRate: 4.5,
+        shiver: 0
+      },
+      lukewarm: {
+        label: "Lukewarm",
+        readout: "27°C · Spa Grade",
+        dropColor: "rgba(74, 194, 176, 0.88)",
+        streamColor: "rgba(82, 200, 184, 0.68)",
+        hydMult: 1.25,
+        dramaRate: -4.2,
+        shiver: 0
+      },
+      evian: {
+        label: "Sparkling Evian",
+        readout: "16°C · Artisanal Fizz",
+        dropColor: "rgba(162, 228, 255, 0.95)",
+        streamColor: "rgba(182, 238, 255, 0.75)",
+        hydMult: 1.3,
+        dramaRate: -5.5,
+        shiver: 0
+      },
+      tea: {
+        label: "Scalding Tea",
+        readout: "94°C · Earl Grey",
+        dropColor: "rgba(196, 108, 36, 0.92)",
+        streamColor: "rgba(186, 98, 28, 0.75)",
+        hydMult: 0.35,
+        dramaRate: 24,
+        shiver: 0
+      }
+    };
+
+    const QUIPS = {
+      idle: [
+        "“Oh, you finally remembered I exist. Let's see your pour technique.”",
+        "“I’ve been photosynthesizing your bad posture all morning.”",
+        "“Touch the copper can when you're ready, amateur.”"
+      ],
+      noTilt: [
+        "“Well? Are you going to tilt the can, or are we just admiring the copper?”",
+        "“Gravity doesn't pull water sideways on its own. Tilt it!”",
+        "“Holding an upright can near me is emotional teasing.”"
+      ],
+      timid: [
+        "“Is that a mist or an insult? Put some wrist into it!”",
+        "“Three drops?! What am I, a succulent on a strict diet?”",
+        "“Tilt further! My ancestors didn’t survive the Pleistocene for a drizzle.”"
+      ],
+      monsoon: [
+        "“ARE YOU TRYING TO DROWN ME IN A MONSOON?!”",
+        "“SLOW DOWN, NOAH! I DON'T HAVE A LIFEBOAT!”",
+        "“That pour angle is a violation of the Geneva Botanical Convention!”"
+      ],
+      tooHigh: [
+        "“Why are you watering me from low-Earth orbit?!”",
+        "“Lower the can! Terminal-velocity water droplets bruise my dignity!”",
+        "“Are you crop-dusting a rainforest or hydrating a living room fig?!”"
+      ],
+      tooClose: [
+        "“Personal space! Stop shoving the brass spout into my trunk!”",
+        "“Excuse me, I don't recall consenting to an endoscopy.”"
+      ],
+      leafHit: [
+        "“MY FOLIAGE IS NOT A CAR WASH!”",
+        "“Aim for the soil, genius! My leaves aren't thirsty, my ROOTS are!”",
+        "“Stop slapping my prized leaves with water! Do you know how hard I polished these?!”"
+      ],
+      floorHit: [
+        "“Are you watering the oak windowsill?! Look at that puddle!”",
+        "“Ah yes, the hardwood really appreciates a refreshing drink.”",
+        "“Your aim is somehow worse than your taste in room temperature.”"
+      ],
+      ice: [
+        "“GASP—IS THIS GLACIAL MELTWATER?! MY ROOTS HAVE HYPOTHERMIA!”",
+        "“B-b-brain freeze! Tell my botanical lineage I died shivering!”",
+        "“Are we making a fig slushie?! WARM IT UP!”"
+      ],
+      tap: [
+        "“Tap water?! Do you smell the municipal chlorine? Have some respect.”",
+        "“Unfiltered city plumbing. What am I, a parking-lot dandelion?”",
+        "“I can taste the 2007 copper pipes in this. Truly humbling.”"
+      ],
+      lukewarm: [
+        "“...Acceptable temperature. Don't let it go to your head.”",
+        "“Lukewarm, gentle, respectful. Who are you and what did you do with my owner?”",
+        "“Hmm. Spa-grade hydration. Continue, servant.”"
+      ],
+      evian: [
+        "“Ooh, imported artisanal fizz! Is it my birthday or are you bribing me?”",
+        "“Sparkling Evian?! Finally, the bourgeoisie treatment I deserve.”",
+        "“Tingly! My roots feel like they're at a Parisian terrace.”"
+      ],
+      tea: [
+        "“EARL GREY?! AT 94 DEGREES?! CALL THE HORTICULTURAL HAGUE!”",
+        "“IT BURNS! AM I A BISCUIT TO YOU?! STOP STEEPING ME!”",
+        "“SIZZLE—THIS IS BOILING! THIS IS PREMEDITATED SOUP!”"
+      ],
+      overwater: [
+        "“STOP! MY SAUCER IS AN OCEAN! MY ROOTS ARE DROWNING!”",
+        "“ROOT ROT IMMINENT! YOU'RE WATERBOARDING A HOUSEPLANT!”"
+      ],
+      serenadeOn: [
+        "“Oh... you sing in C major? Don't stop, it's healing my trauma.”",
+        "“Wait, gentle baritone acoustics? Fine. I forgive 14% of your past sins.”"
+      ],
+      bugClicked: [
+        "“SECURITY! A LADYBUG TRESPASSER ON MY TERRACOTTA ESTATE!”",
+        "“Get that six-legged freeloader off my pot! Does it pay rent?!”"
+      ],
+      potClicked: [
+        "“Stop tapping my terracotta! It's hand-thrown, not a bongo drum.”",
+        "“Yes, yes, very resonant clay. Now back to hydration.”"
+      ],
+      enlightened: [
+        "“100% Hydration. Zero trauma. I have transcended photosynthesis. You may kiss my top leaf.”"
+      ]
+    };
+
+    const WILLS = {
+      scalded: {
+        cause: "Cause of Demise: Unprovoked Earl Grey Boiling",
+        text: "“I was steep-murdered in broad daylight by someone who confused a fiddle-leaf fig with a teacup. I leave my remaining chlorophyll to the cactus down the hall.”"
+      },
+      frozen: {
+        cause: "Cause of Demise: Cryogenic Root Betrayal",
+        text: "“I asked for hydration and received an Arctic expedition. Bury me in a heated greenhouse and tell the thermostat I loved it.”"
+      },
+      drowned: {
+        cause: "Cause of Demise: Catastrophic Flood & Hubris",
+        text: "“I am not a water lily. My terracotta pot is now an aquarium for my shattered dreams. Take your monsoon elsewhere.”"
+      },
+      drama: {
+        cause: "Cause of Demise: Pure Theatrical Betrayal",
+        text: "“My soul has wilted from your sheer carelessness—aiming at floorboards, slapping my leaves, ignoring my dignity. Do not look at me during the funeral.”"
+      }
+    };
+
+    // =========================================================
+    // 3. DOM & STATE SETUP
+    // =========================================================
+    const canvas = document.getElementById("stage");
+    const ctx = canvas.getContext("2d");
+
+    const moodPill = document.getElementById("mood-pill");
+    const hydVal = document.getElementById("hyd-val");
+    const hydBar = document.getElementById("hyd-bar");
+    const dramaVal = document.getElementById("drama-val");
+    const dramaBar = document.getElementById("drama-bar");
+    const speechBubble = document.getElementById("speech-bubble");
+    const critiqueSublog = document.getElementById("critique-sublog");
+    const tiltSlider = document.getElementById("tilt-slider");
+    const tiltReadout = document.getElementById("tilt-readout");
+    const tempReadout = document.getElementById("temp-readout");
+    const pourHoldBtn = document.getElementById("pour-hold-btn");
+    const serenadeBtn = document.getElementById("serenade-btn");
+    const muteBtn = document.getElementById("mute-btn");
+    const resetBtn = document.getElementById("reset-btn");
+    const willModal = document.getElementById("will-modal");
+    const willCause = document.getElementById("will-cause");
+    const willBody = document.getElementById("will-body");
+    const funeralResetBtn = document.getElementById("funeral-reset-btn");
+
+    let W = window.innerWidth;
+    let H = window.innerHeight;
+    let DPR = Math.min(window.devicePixelRatio || 1, 2);
+
+    const state = {
+      hydration: 22,
+      drama: 10,
+      temp: "tap",
+      tilt: 0,           // 0..85 deg
+      manualTilt: 0,
+      holdingPour: false,
+      dead: false,
+      enlightened: false,
+      serenade: false,
+      leafClicks: 0,
+      lastQuipCategory: "",
+      lastQuipAt: 0,
+      quipLockedUntil: 0,
+      hoverNoTiltTime: 0,
+      shiverAmount: 0,
+      heatAmount: 0,
+      saucerWater: 0,
+      floorPuddle: 0,
+      soilMoisture: 0.22,
+      blinkTimer: 2.4,
+      isBlinking: false,
+      eyeWiden: 0,
+      browAngle: 0.2,
+      mouthCurve: -0.25,
+      mouthOpen: 0,
+      time: 0,
+
+      // Can transform
+      can: {
+        x: 0,
+        y: 0,
+        vx: 0,
+        vy: 0,
+        dragging: false,
+        dragHandle: false,
+        dragOffX: 0,
+        dragOffY: 0,
+        spoutX: 0,
+        spoutY: 0
+      },
+
+      // Secret ladybug Easter egg
+      bug: {
+        active: true,
+        progress: 0.25,
+        dir: 1,
+        x: 0,
+        y: 0,
+        scaredTimer: 0
+      },
+
+      // Particles
+      drops: [],
+      splashes: [],
+      steams: [],
+      notes: [],
+      dust: [],
+
+      // Keyboard
+      keys: {}
+    };
+
+    // Plant geometry computed dynamically on resize
+    const plant = {
+      cx: 0,
+      sillY: 0,
+      potTopY: 0,
+      potBottomY: 0,
+      potTopW: 136,
+      potBotW: 96,
+      soilY: 0,
+      leaves: []
+    };
+
+    function initLeaves() {
+      // 9 lush fiddle-leaf fig leaves arranged along a graceful curved stem
+      const specs = [
+        { ox: -48, oy: -90,  ang: -2.45, len: 74, wid: 44 },
+        { ox: 44,  oy: -108, ang: -0.72, len: 76, wid: 45 },
+        { ox: -54, oy: -148, ang: -2.75, len: 84, wid: 50 },
+        { ox: 52,  oy: -162, ang: -0.42, len: 82, wid: 49 },
+        { ox: -36, oy: -206, ang: -2.25, len: 78, wid: 47 },
+        { ox: 38,  oy: -214, ang: -0.88, len: 74, wid: 44 },
+        { ox: -16, oy: -254, ang: -1.92, len: 68, wid: 40 },
+        { ox: 18,  oy: -260, ang: -1.20, len: 66, wid: 39 },
+        { ox: 0,   oy: -286, ang: -1.57, len: 64, wid: 38 }
+      ];
+      plant.leaves = specs.map((s, i) => ({
+        ...s,
+        idx: i,
+        bend: 0,
+        bendVel: 0,
+        wilt: 0,
+        scorch: 0,
+        frost: 0,
+        wx: 0,
+        wy: 0
+      }));
+    }
+
+    function initDust() {
+      state.dust = [];
+      for (let i = 0; i < 28; i++) {
+        state.dust.push({
+          x: Math.random() * W,
+          y: Math.random() * H * 0.78,
+          r: 1 + Math.random() * 2.2,
+          vx: 4 + Math.random() * 8,
+          vy: -3 + Math.random() * 6,
+          a: 0.15 + Math.random() * 0.35
+        });
+      }
+    }
+
+    function layout() {
+      W = window.innerWidth;
+      H = window.innerHeight;
+      DPR = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.floor(W * DPR);
+      canvas.height = Math.floor(H * DPR);
+      canvas.style.width = W + "px";
+      canvas.style.height = H + "px";
+
+      const compact = W < 720;
+      const scale = compact ? Math.min(1, Math.max(0.72, W / 480)) : Math.min(1.15, Math.max(0.85, H / 760));
+
+      plant.scale = scale;
+      plant.cx = W * (compact ? 0.44 : 0.46);
+      plant.sillY = H - (compact ? 172 : 126);
+      plant.potBotW = 98 * scale;
+      plant.potTopW = 140 * scale;
+      plant.potH = 114 * scale;
+      plant.potBottomY = plant.sillY - 12 * scale;
+      plant.potTopY = plant.potBottomY - plant.potH;
+      plant.soilY = plant.potTopY + 12 * scale;
+
+      if (state.can.x === 0 && state.can.y === 0) {
+        state.can.x = Math.min(W - 88, plant.cx + 195 * scale);
+        state.can.y = plant.potTopY - 110 * scale;
+      } else {
+        state.can.x = Math.max(60, Math.min(W - 60, state.can.x));
+        state.can.y = Math.max(95, Math.min(plant.sillY - 24, state.can.y));
+      }
+    }
+
+    // =========================================================
+    // 4. SPEECH & MOOD HELPERS
+    // =========================================================
+    function say(category, force = false, tone = "") {
+      const now = performance.now();
+      if (!force && now < state.quipLockedUntil) return;
+      if (!force && category === state.lastQuipCategory && now - state.lastQuipAt < 2800) return;
+
+      const list = QUIPS[category];
+      if (!list || !list.length) return;
+      const line = list[Math.floor(Math.random() * list.length)];
+
+      state.lastQuipCategory = category;
+      state.lastQuipAt = now;
+      if (force) state.quipLockedUntil = now + 1500;
+
+      speechBubble.textContent = line;
+      speechBubble.classList.remove("pop", "dramatic", "cold", "enlightened");
+      void speechBubble.offsetWidth;
+      speechBubble.classList.add("pop");
+      if (tone) speechBubble.classList.add(tone);
+
+      critiqueSublog.textContent = line.replace(/[“”]/g, "");
+    }
+
+    function updateHUD() {
+      const h = Math.max(0, Math.min(120, state.hydration));
+      const d = Math.max(0, Math.min(100, state.drama));
+
+      hydVal.textContent = Math.round(h) + "%";
+      hydBar.style.width = Math.min(100, h) + "%";
+      hydBar.classList.toggle("over", h > 103);
+
+      dramaVal.textContent = Math.round(d) + "%";
+      dramaBar.style.width = d + "%";
+
+      // Mood pill
+      moodPill.className = "mood-pill";
+      if (state.dead) {
+        moodPill.textContent = "Deceased (Dramatically)";
+        moodPill.classList.add("drama");
+      } else if (state.enlightened) {
+        moodPill.textContent = "Enlightened";
+        moodPill.classList.add("enlightened");
+      } else if (state.heatAmount > 0.25) {
+        moodPill.textContent = "Scalded";
+        moodPill.classList.add("hot");
+      } else if (state.shiverAmount > 0.25) {
+        moodPill.textContent = "Hypothermic";
+        moodPill.classList.add("cold");
+      } else if (d >= 68) {
+        moodPill.textContent = "Betrayed";
+        moodPill.classList.add("drama");
+      } else if (h >= 70 && d < 35) {
+        moodPill.textContent = "Pampered";
+        moodPill.classList.add("happy");
+      } else if (state.serenade) {
+        moodPill.textContent = "Swaying";
+        moodPill.classList.add("happy");
+      } else if (d > 38) {
+        moodPill.textContent = "Offended";
+        moodPill.classList.add("drama");
+      } else {
+        moodPill.textContent = "Judgmental";
+      }
+
+      // Tilt label
+      const ang = Math.round(state.tilt);
+      let desc = "Upright";
+      if (ang >= 55) desc = "Monsoon!";
+      else if (ang >= 19) desc = "Respectable";
+      else if (ang >= 1) desc = "Timid Mist";
+      tiltReadout.textContent = `${ang}° · ${desc}`;
+      tiltSlider.value = ang;
+    }
+
+    function triggerBetrayal(reasonKey) {
+      if (state.dead) return;
+      state.dead = true;
+      state.drama = 100;
+      state.holdingPour = false;
+      pourHoldBtn.classList.remove("pouring");
+      audio.updateStream(0, state.temp);
+      if (state.serenade) {
+        state.serenade = false;
+        serenadeBtn.classList.remove("active");
+        audio.toggleSerenade(false);
+      }
+      audio.playBetrayalChord(true);
+
+      const will = WILLS[reasonKey] || WILLS.drama;
+      willCause.textContent = will.cause;
+      willBody.textContent = will.text;
+      say("overwater", true, "dramatic");
+      speechBubble.textContent = "“I... I cannot go on under these conditions. Tell my pot I loved it.”";
+
+      setTimeout(() => {
+        if (state.dead) willModal.classList.add("visible");
+      }, 1150);
+    }
+
+    function resetPlant() {
+      state.hydration = 22;
+      state.drama = 10;
+      state.dead = false;
+      state.enlightened = false;
+      state.shiverAmount = 0;
+      state.heatAmount = 0;
+      state.saucerWater = 0;
+      state.floorPuddle = 0;
+      state.soilMoisture = 0.22;
+      state.hoverNoTiltTime = 0;
+      state.drops.length = 0;
+      state.splashes.length = 0;
+      state.steams.length = 0;
+      state.tilt = 0;
+      state.manualTilt = 0;
+      state.holdingPour = false;
+      state.bug.active = true;
+      state.bug.scaredTimer = 0;
+      willModal.classList.remove("visible");
+
+      plant.leaves.forEach(l => {
+        l.bend = 0;
+        l.bendVel = 0;
+        l.wilt = 0;
+        l.scorch = 0;
+        l.frost = 0;
+      });
+
+      audio.playCheerfulChime(false);
+      say("idle", true);
+      updateHUD();
+    }
+
+    // =========================================================
+    // 5. WATERING CAN & INPUT INTERACTION
+    // =========================================================
+    function setManualTilt(deg) {
+      state.manualTilt = Math.max(0, Math.min(85, deg));
+      state.tilt = state.manualTilt;
+      updateHUD();
+    }
+
+    function getCanGeometry() {
+      const s = plant.scale || 1;
+      const rad = -(state.tilt * Math.PI) / 180; // counter-clockwise tilt pours left toward plant
+      // Spout tip relative to can center (pointing left-up when upright)
+      const localSpoutX = -68 * s;
+      const localSpoutY = -28 * s;
+      const cos = Math.cos(rad);
+      const sin = Math.sin(rad);
+      const spoutX = state.can.x + localSpoutX * cos - localSpoutY * sin;
+      const spoutY = state.can.y + localSpoutX * sin + localSpoutY * cos;
+
+      // Tilt handle ring position (right side of can)
+      const localHandleX = 48 * s;
+      const localHandleY = -12 * s;
+      const handleX = state.can.x + localHandleX * cos - localHandleY * sin;
+      const handleY = state.can.y + localHandleX * sin + localHandleY * cos;
+
+      return { s, rad, spoutX, spoutY, handleX, handleY };
+    }
+
+    function hitTestPot(px, py) {
+      const s = plant.scale || 1;
+      return Math.abs(px - plant.cx) < plant.potTopW * 0.52 &&
+             py > plant.potTopY && py < plant.potBottomY;
+    }
+
+    function hitTestLeaves(px, py) {
+      for (const l of plant.leaves) {
+        const dx = px - l.wx;
+        const dy = py - l.wy;
+        if (dx * dx + dy * dy < (l.len * 0.65) ** 2) return l;
+      }
+      return null;
+    }
+
+    canvas.addEventListener("pointerdown", (e) => {
+      audio.unlock();
+      const rect = canvas.getBoundingClientRect();
+      const px = e.clientX - rect.left;
+      const py = e.clientY - rect.top;
+
+      // Check secret ladybug click
+      if (state.bug.active && Math.hypot(px - state.bug.x, py - state.bug.y) < 24) {
+        state.bug.scaredTimer = 2.5;
+        state.drama = Math.min(100, state.drama + 6);
+        audio.playGasp(1.3);
+        say("bugClicked", true, "dramatic");
+        return;
+      }
+
+      const geom = getCanGeometry();
+      const distCan = Math.hypot(px - state.can.x, py - state.can.y);
+      const distHandle = Math.hypot(px - geom.handleX, py - geom.handleY);
+
+      // Grab tilt handle ring directly on the back of the can?
+      if (distHandle < 28 * geom.s && distCan > 24 * geom.s) {
+        state.can.dragging = true;
+        state.can.dragHandle = true;
+        canvas.classList.add("dragging");
+        canvas.setPointerCapture(e.pointerId);
+        return;
+      }
+
+      // Grab watering can body
+      if (distCan < 78 * geom.s) {
+        state.can.dragging = true;
+        state.can.dragHandle = false;
+        state.can.dragOffX = state.can.x - px;
+        state.can.dragOffY = state.can.y - py;
+        canvas.classList.add("dragging");
+        canvas.setPointerCapture(e.pointerId);
+        return;
+      }
+
+      // Tap leaves Easter egg (5 taps activates serenade or gives feedback)
+      const hitLeaf = hitTestLeaves(px, py);
+      if (hitLeaf && !state.dead) {
+        hitLeaf.bendVel += 3.5;
+        state.leafClicks++;
+        audio.playDroplet("leaf", state.temp);
+        if (state.leafClicks >= 5 && !state.serenade) {
+          toggleSerenade();
+          state.leafClicks = 0;
+        }
+        return;
+      }
+
+      // Tap pot
+      if (hitTestPot(px, py) && !state.dead) {
+        audio.playDroplet("leaf", "tap");
+        say("potClicked", true);
+        return;
+      }
+
+      // Clicking elsewhere moves the can gracefully toward cursor & grabs it
+      state.can.dragging = true;
+      state.can.dragHandle = false;
+      state.can.dragOffX = 0;
+      state.can.dragOffY = 0;
+      state.can.x = Math.max(60, Math.min(W - 60, px));
+      state.can.y = Math.max(95, Math.min(plant.sillY - 30, py));
+      canvas.classList.add("dragging");
+      canvas.setPointerCapture(e.pointerId);
+    });
+
+    canvas.addEventListener("pointermove", (e) => {
+      if (!state.can.dragging) return;
+      const rect = canvas.getBoundingClientRect();
+      const px = e.clientX - rect.left;
+      const py = e.clientY - rect.top;
+
+      if (state.can.dragHandle) {
+        // Drag handle up/down to tilt angle
+        const dy = py - state.can.y;
+        const newTilt = Math.max(0, Math.min(85, 25 - dy * 0.9));
+        setManualTilt(newTilt);
+      } else {
+        state.can.x = Math.max(55, Math.min(W - 55, px + state.can.dragOffX));
+        state.can.y = Math.max(90, Math.min(plant.sillY - 26, py + state.can.dragOffY));
+      }
+    });
+
+    function endDrag(e) {
+      if (state.can.dragging) {
+        state.can.dragging = false;
+        state.can.dragHandle = false;
+        canvas.classList.remove("dragging");
+        try { canvas.releasePointerCapture(e.pointerId); } catch (_) {}
+      }
+    }
+    canvas.addEventListener("pointerup", endDrag);
+    canvas.addEventListener("pointercancel", endDrag);
+
+    // Wheel tilts the can
+    canvas.addEventListener("wheel", (e) => {
+      e.preventDefault();
+      audio.unlock();
+      setManualTilt(state.manualTilt + (e.deltaY > 0 ? 5 : -5));
+    }, { passive: false });
+
+    // Keyboard controls
+    window.addEventListener("keydown", (e) => {
+      audio.unlock();
+      state.keys[e.code] = true;
+      if (e.code === "Space") {
+        e.preventDefault();
+        state.holdingPour = true;
+        pourHoldBtn.classList.add("pouring");
+      }
+    });
+    window.addEventListener("keyup", (e) => {
+      state.keys[e.code] = false;
+      if (e.code === "Space") {
+        state.holdingPour = false;
+        pourHoldBtn.classList.remove("pouring");
+      }
+    });
+
+    // Bottom UI controls
+    document.querySelectorAll(".temp-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        audio.unlock();
+        document.querySelectorAll(".temp-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        state.temp = btn.dataset.temp;
+        tempReadout.textContent = TEMPS[state.temp].readout;
+
+        if (!state.dead) {
+          if (state.temp === "tea") {
+            audio.playGasp(1.18);
+            say("tea", true, "dramatic");
+          } else if (state.temp === "ice") {
+            audio.playGasp(1.3);
+            say("ice", true, "cold");
+          } else if (state.temp === "evian") {
+            audio.playCheerfulChime(false);
+            say("evian", true);
+          } else if (state.temp === "tap") {
+            audio.playSigh();
+            say("tap", true);
+          } else {
+            say("lukewarm", true);
+          }
+        }
+      });
+    });
+
+    tiltSlider.addEventListener("input", () => {
+      audio.unlock();
+      setManualTilt(Number(tiltSlider.value));
+    });
+
+    function startHoldPour(e) {
+      e.preventDefault();
+      audio.unlock();
+      state.holdingPour = true;
+      pourHoldBtn.classList.add("pouring");
+    }
+    function stopHoldPour() {
+      state.holdingPour = false;
+      pourHoldBtn.classList.remove("pouring");
+    }
+    pourHoldBtn.addEventListener("pointerdown", startHoldPour);
+    window.addEventListener("pointerup", stopHoldPour);
+    window.addEventListener("pointercancel", stopHoldPour);
+
+    function toggleSerenade() {
+      audio.unlock();
+      if (state.dead) return;
+      state.serenade = !state.serenade;
+      serenadeBtn.classList.toggle("active", state.serenade);
+      audio.toggleSerenade(state.serenade);
+      if (state.serenade) {
+        say("serenadeOn", true);
+      }
+      updateHUD();
+    }
+
+    serenadeBtn.addEventListener("click", toggleSerenade);
+
+    muteBtn.addEventListener("click", () => {
+      audio.unlock();
+      const next = !audio.muted;
+      audio.setMuted(next);
+      muteBtn.textContent = next ? "🔇 Muted" : "🔊 Sound";
+    });
+
+    resetBtn.addEventListener("click", () => {
+      audio.unlock();
+      resetPlant();
+    });
+    funeralResetBtn.addEventListener("click", () => {
+      audio.unlock();
+      resetPlant();
+    });
+
+    // =========================================================
+    // 6. SIMULATION & PHYSICS UPDATE
+    // =========================================================
+    function spawnWater(geom, flowRate) {
+      const tempCfg = TEMPS[state.temp];
+      const count = flowRate > 0.65 ? 3 : flowRate > 0.25 ? 2 : 1;
+      for (let i = 0; i < count; i++) {
+        const speed = (120 + flowRate * 260) * plant.scale;
+        const spread = (Math.random() - 0.5) * (16 + flowRate * 42);
+        state.drops.push({
+          x: geom.spoutX + (Math.random() - 0.5) * 6,
+          y: geom.spoutY + (Math.random() - 0.5) * 4,
+          vx: -speed * 0.72 + spread,
+          vy: 45 + Math.random() * 55,
+          r: (2.6 + flowRate * 2.4) * plant.scale,
+          temp: state.temp,
+          color: tempCfg.dropColor,
+          life: 3
+        });
+      }
+
+      if (state.temp === "tea" && Math.random() < 0.45) {
+        state.steams.push({
+          x: geom.spoutX + (Math.random() - 0.5) * 10,
+          y: geom.spoutY - 6,
+          vx: (Math.random() - 0.5) * 14,
+          vy: -25 - Math.random() * 25,
+          r: 6 + Math.random() * 7,
+          a: 0.45
+        });
+      }
+    }
+
+    function update(dt) {
+      state.time += dt;
+
+      // Keyboard movement / tilt
+      const moveSpd = 320 * dt;
+      if (state.keys["ArrowLeft"] || state.keys["KeyA"]) state.can.x = Math.max(55, state.can.x - moveSpd);
+      if (state.keys["ArrowRight"] || state.keys["KeyD"]) state.can.x = Math.min(W - 55, state.can.x + moveSpd);
+      if (state.keys["ArrowUp"] || state.keys["KeyW"]) state.can.y = Math.max(90, state.can.y - moveSpd);
+      if (state.keys["ArrowDown"] || state.keys["KeyS"]) state.can.y = Math.min(plant.sillY - 26, state.can.y + moveSpd);
+      if (state.keys["KeyE"]) setManualTilt(state.manualTilt + 65 * dt);
+      if (state.keys["KeyQ"]) setManualTilt(state.manualTilt - 65 * dt);
+
+      // Hold-to-pour smooth ramp to optimal ~38 deg (or keep higher if slider > 38)
+      if (state.holdingPour) {
+        const target = Math.max(38, state.manualTilt);
+        state.tilt += (target - state.tilt) * Math.min(1, dt * 8);
+      } else {
+        state.tilt += (state.manualTilt - state.tilt) * Math.min(1, dt * 10);
+      }
+
+      // Dust motes
+      for (const m of state.dust) {
+        m.x += m.vx * dt;
+        m.y += m.vy * dt + Math.sin(state.time * 1.2 + m.x * 0.02) * 3 * dt;
+        if (m.x > W + 10) m.x = -10;
+        if (m.y < 0) m.y = H * 0.78;
+        if (m.y > H * 0.8) m.y = 10;
+      }
+
+      // Secret ladybug crawl along pot rim
+      if (state.bug.active) {
+        const speed = state.bug.scaredTimer > 0 ? 0.55 : 0.11;
+        if (state.bug.scaredTimer > 0) state.bug.scaredTimer -= dt;
+        state.bug.progress += speed * state.bug.dir * dt;
+        if (state.bug.progress > 0.92) { state.bug.progress = 0.92; state.bug.dir = -1; }
+        if (state.bug.progress < 0.08) { state.bug.progress = 0.08; state.bug.dir = 1; }
+        state.bug.x = plant.cx - plant.potTopW * 0.46 + state.bug.progress * plant.potTopW * 0.92;
+        state.bug.y = plant.potTopY - 3 * plant.scale;
+      }
+
+      // Serenade healing & notes
+      if (state.serenade && !state.dead) {
+        state.drama = Math.max(0, state.drama - 3.6 * dt);
+        if (Math.random() < dt * 2.2) {
+          state.notes.push({
+            x: plant.cx + (Math.random() - 0.5) * 140 * plant.scale,
+            y: plant.potTopY - 120 * plant.scale,
+            vy: -28 - Math.random() * 18,
+            sway: Math.random() * 6,
+            a: 0.95,
+            glyph: Math.random() < 0.5 ? "♪" : "♫"
+          });
+        }
+      }
+
+      for (let i = state.notes.length - 1; i >= 0; i--) {
+        const n = state.notes[i];
+        n.y += n.vy * dt;
+        n.x += Math.sin(state.time * 3 + n.sway) * 18 * dt;
+        n.a -= 0.36 * dt;
+        if (n.a <= 0) state.notes.splice(i, 1);
+      }
+
+      // Blinking
+      state.blinkTimer -= dt;
+      if (state.blinkTimer <= 0) {
+        if (!state.isBlinking) {
+          state.isBlinking = true;
+          state.blinkTimer = 0.13;
+        } else {
+          state.isBlinking = false;
+          state.blinkTimer = 2.2 + Math.random() * 2.8;
+        }
+      }
+
+      // Spout & pouring
+      const geom = getCanGeometry();
+      state.can.spoutX = geom.spoutX;
+      state.can.spoutY = geom.spoutY;
+
+      const isPouring = state.tilt > 4 && !state.dead;
+      const flowRate = isPouring ? Math.min(1, (state.tilt - 4) / 76) : 0;
+
+      if (isPouring) {
+        state.hoverNoTiltTime = 0;
+        spawnWater(geom, flowRate);
+        audio.updateStream(flowRate, state.temp);
+      } else {
+        audio.updateStream(0, state.temp);
+        // Check if player hovers can over plant with 0 tilt
+        const overPlant = Math.abs(geom.spoutX - plant.cx) < 150 * plant.scale && geom.spoutY < plant.potTopY;
+        if (overPlant && !state.dead && state.tilt <= 4) {
+          state.hoverNoTiltTime += dt;
+          if (state.hoverNoTiltTime > 1.35) {
+            state.hoverNoTiltTime = -3.0;
+            say("noTilt", false);
+          }
+        } else {
+          state.hoverNoTiltTime = Math.max(0, state.hoverNoTiltTime - dt);
+        }
+      }
+
+      // Check spout distance/height critiques while pouring
+      if (isPouring) {
+        const alt = plant.soilY - geom.spoutY;
+        if (alt > 345 * plant.scale) {
+          state.drama = Math.min(100, state.drama + 4.8 * dt);
+          say("tooHigh");
+        } else if (Math.abs(geom.spoutX - plant.cx) < 42 * plant.scale && geom.spoutY > plant.potTopY - 30 * plant.scale) {
+          state.drama = Math.min(100, state.drama + 6.5 * dt);
+          say("tooClose");
+        } else if (state.tilt >= 55) {
+          state.drama = Math.min(100, state.drama + 7.5 * dt);
+          say("monsoon", false, "dramatic");
+        } else if (state.tilt > 4 && state.tilt < 18) {
+          say("timid");
+        }
+      }
+
+      // Update leaves positions & springs
+      const droopFactor = state.dead
+        ? 1
+        : Math.max(0, (25 - state.hydration) / 45) * 0.25 + (state.drama / 100) * 0.22;
+      const swayBase = state.serenade && !state.dead ? Math.sin(state.time * 2.5) * 0.08 : Math.sin(state.time * 1.1) * 0.018;
+
+      for (const l of plant.leaves) {
+        const k = 28;
+        const damp = 5.5;
+        const targetBend = droopFactor * 0.85 + swayBase;
+        const force = (targetBend - l.bend) * k - l.bendVel * damp;
+        l.bendVel += force * dt;
+        l.bend += l.bendVel * dt;
+
+        l.wilt += ((state.dead ? 1 : 0) - l.wilt) * dt * 2.6;
+        l.scorch = Math.max(0, l.scorch - dt * 0.08);
+        l.frost = Math.max(0, l.frost - dt * 0.12);
+
+        const s = plant.scale;
+        const tipShift = l.wilt * 38 * s;
+        l.wx = plant.cx + l.ox * s + Math.cos(l.ang + l.bend) * l.len * 0.52 * s;
+        l.wy = plant.soilY + l.oy * s + Math.sin(l.ang + l.bend) * l.len * 0.52 * s + tipShift;
+      }
+
+      // Decay shiver / heat
+      state.shiverAmount = Math.max(0, state.shiverAmount - dt * 0.45);
+      state.heatAmount = Math.max(0, state.heatAmount - dt * 0.45);
+      state.eyeWiden = Math.max(0, state.eyeWiden - dt * 1.5);
+
+      // Soil & puddle evaporation
+      state.soilMoisture += ((Math.min(1, state.hydration / 100)) - state.soilMoisture) * dt * 2.5;
+      state.floorPuddle = Math.max(0, state.floorPuddle - dt * 0.03);
+
+      // Update water droplets & collisions
+      const g = 740 * plant.scale;
+      const soilLeft = plant.cx - plant.potTopW * 0.44;
+      const soilRight = plant.cx + plant.potTopW * 0.44;
+
+      for (let i = state.drops.length - 1; i >= 0; i--) {
+        const d = state.drops[i];
+        d.vy += g * dt;
+        d.x += d.vx * dt;
+        d.y += d.vy * dt;
+        d.life -= dt;
+
+        let remove = false;
+        const tCfg = TEMPS[d.temp];
+
+        // 1. Leaf collision (only top half of drop trajectory hits leaf surface)
+        if (!state.dead) {
+          for (const l of plant.leaves) {
+            const dx = d.x - l.wx;
+            const dy = d.y - l.wy;
+            const hitR = l.wid * 0.54 * plant.scale;
+            if (dx * dx + dy * dy < hitR * hitR) {
+              l.bendVel += 0.55;
+              if (d.temp === "tea") l.scorch = Math.min(1, l.scorch + 0.14);
+              if (d.temp === "ice") l.frost = Math.min(1, l.frost + 0.14);
+              audio.playDroplet("leaf", d.temp);
+
+              if (d.temp === "tea") {
+                state.heatAmount = Math.min(1, state.heatAmount + 0.16);
+                state.drama = Math.min(100, state.drama + 1.4);
+                state.eyeWiden = 1;
+                say("tea", false, "dramatic");
+              } else if (d.temp === "ice") {
+                state.shiverAmount = Math.min(1, state.shiverAmount + 0.15);
+                state.drama = Math.min(100, state.drama + 0.9);
+                say("ice", false, "cold");
+              } else {
+                state.drama = Math.min(100, state.drama + 0.42);
+                say("leafHit");
+              }
+
+              spawnSplash(d.x, d.y, d.color, 2);
+              remove = true;
+              break;
+            }
+          }
+        }
+
+        // 2. Soil hit inside terracotta pot!
+        if (!remove && d.y >= plant.soilY && d.y <= plant.potTopY + 30 * plant.scale && d.x >= soilLeft && d.x <= soilRight) {
+          audio.playDroplet("soil", d.temp);
+          spawnSplash(d.x, plant.soilY, d.color, 3);
+          remove = true;
+
+          if (!state.dead) {
+            state.hydration += 0.42 * tCfg.hydMult;
+            state.drama = Math.max(0, Math.min(100, state.drama + tCfg.dramaRate * 0.045));
+
+            if (d.temp === "ice") {
+              state.shiverAmount = Math.min(1, state.shiverAmount + 0.18);
+              state.eyeWiden = 0.9;
+              say("ice", false, "cold");
+            } else if (d.temp === "tea") {
+              state.heatAmount = Math.min(1, state.heatAmount + 0.25);
+              state.eyeWiden = 1;
+              say("tea", false, "dramatic");
+              state.steams.push({
+                x: d.x, y: plant.soilY - 4,
+                vx: (Math.random() - 0.5) * 20, vy: -35 - Math.random() * 25,
+                r: 8, a: 0.5
+              });
+            } else if (d.temp === "tap") {
+              say("tap");
+            } else if (d.temp === "evian") {
+              say("evian");
+            } else if (d.temp === "lukewarm") {
+              say("lukewarm");
+            }
+
+            // Overwatering check
+            if (state.hydration > 102) {
+              state.saucerWater = Math.min(1, state.saucerWater + 0.04);
+              state.drama = Math.min(100, state.drama + 1.8);
+              say("overwater", false, "dramatic");
+            }
+          }
+        }
+
+        // 3. Windowsill floor hit
+        if (!remove && d.y >= plant.sillY) {
+          audio.playDroplet("floor", d.temp);
+          spawnSplash(d.x, plant.sillY, d.color, 2);
+          state.floorPuddle = Math.min(1, state.floorPuddle + 0.02);
+          if (!state.dead) {
+            state.drama = Math.min(100, state.drama + 0.32);
+            say("floorHit");
+          }
+          remove = true;
+        }
+
+        if (remove || d.life <= 0) {
+          state.drops.splice(i, 1);
+        }
+      }
+
+      // Splashes & steam
+      for (let i = state.splashes.length - 1; i >= 0; i--) {
+        const s = state.splashes[i];
+        s.vy += 460 * dt;
+        s.x += s.vx * dt;
+        s.y += s.vy * dt;
+        s.a -= 2.4 * dt;
+        if (s.a <= 0) state.splashes.splice(i, 1);
+      }
+
+      for (let i = state.steams.length - 1; i >= 0; i--) {
+        const st = state.steams[i];
+        st.x += st.vx * dt;
+        st.y += st.vy * dt;
+        st.r += 10 * dt;
+        st.a -= 0.45 * dt;
+        if (st.a <= 0) state.steams.splice(i, 1);
+      }
+
+      // Check Enlightenment Easter Egg
+      if (!state.dead && !state.enlightened && state.hydration >= 94 && state.hydration <= 102 && state.drama < 26) {
+        state.enlightened = true;
+        audio.playCheerfulChime(true);
+        say("enlightened", true, "enlightened");
+      }
+
+      // Check Death / Betrayal conditions
+      if (!state.dead) {
+        if (state.hydration >= 116) {
+          triggerBetrayal("drowned");
+        } else if (state.drama >= 100) {
+          if (state.temp === "tea" || state.heatAmount > 0.35) triggerBetrayal("scalded");
+          else if (state.temp === "ice" || state.shiverAmount > 0.35) triggerBetrayal("frozen");
+          else triggerBetrayal("drama");
+        }
+      }
+
+      // Expressive face interpolation
+      const targetBrow = state.dead ? -0.45 : state.drama > 55 ? 0.55 : state.hydration > 75 && state.drama < 30 ? -0.15 : 0.25;
+      const targetMouth = state.dead ? -0.8 : state.enlightened || (state.hydration > 70 && state.drama < 30) ? 0.55 : state.drama > 45 ? -0.55 : -0.15;
+      const targetOpen = (state.heatAmount > 0.25 || state.shiverAmount > 0.25 || state.drama > 75) && !state.dead ? 0.7 : 0.08;
+
+      state.browAngle += (targetBrow - state.browAngle) * Math.min(1, dt * 8);
+      state.mouthCurve += (targetMouth - state.mouthCurve) * Math.min(1, dt * 8);
+      state.mouthOpen += (targetOpen - state.mouthOpen) * Math.min(1, dt * 10);
+
+      updateHUD();
+    }
+
+    function spawnSplash(x, y, color, count) {
+      for (let i = 0; i < count; i++) {
+        state.splashes.push({
+          x, y,
+          vx: (Math.random() - 0.5) * 110,
+          vy: -45 - Math.random() * 75,
+          r: 1.5 + Math.random() * 2,
+          color,
+          a: 0.9
+        });
+      }
+    }
+
+    // =========================================================
+    // 7. VECTOR CANVAS RENDERER
+    // =========================================================
+    function drawBackground() {
+      // Warm sunlit living room wall
+      const wallGrad = ctx.createLinearGradient(0, 0, 0, plant.sillY);
+      wallGrad.addColorStop(0, "#fdf6e8");
+      wallGrad.addColorStop(1, "#efe0c4");
+      ctx.fillStyle = wallGrad;
+      ctx.fillRect(0, 0, W, plant.sillY);
+
+      // Cozy window frame behind plant
+      const winW = Math.min(W * 0.74, 560);
+      const winH = plant.sillY - 30;
+      const winX = plant.cx - winW * 0.45;
+      const winY = 20;
+
+      // Sky outside window
+      const skyGrad = ctx.createLinearGradient(0, winY, 0, winY + winH);
+      skyGrad.addColorStop(0, "#cce8f7");
+      skyGrad.addColorStop(1, "#f7f3df");
+      ctx.fillStyle = skyGrad;
+      ctx.fillRect(winX, winY, winW, winH);
+
+      // Soft distant clouds / foliage silhouette
+      ctx.fillStyle = "rgba(182, 212, 168, 0.35)";
+      ctx.beginPath();
+      ctx.arc(winX + winW * 0.25, winY + winH * 0.85, 95, Math.PI, 0);
+      ctx.arc(winX + winW * 0.65, winY + winH * 0.88, 120, Math.PI, 0);
+      ctx.fill();
+
+      // Window panes & muntins
+      ctx.strokeStyle = "#f9f4ea";
+      ctx.lineWidth = 10;
+      ctx.strokeRect(winX, winY, winW, winH);
+      ctx.lineWidth = 6;
+      ctx.beginPath();
+      ctx.moveTo(winX + winW * 0.5, winY);
+      ctx.lineTo(winX + winW * 0.5, winY + winH);
+      ctx.moveTo(winX, winY + winH * 0.46);
+      ctx.lineTo(winX + winW, winY + winH * 0.46);
+      ctx.stroke();
+
+      // Diagonal sunbeams
+      ctx.save();
+      const beamGrad = ctx.createLinearGradient(winX, winY, winX + winW * 0.9, plant.sillY);
+      beamGrad.addColorStop(0, "rgba(255, 244, 200, 0.32)");
+      beamGrad.addColorStop(1, "rgba(255, 244, 200, 0.0)");
+      ctx.fillStyle = beamGrad;
+      ctx.beginPath();
+      ctx.moveTo(winX, winY);
+      ctx.lineTo(winX + winW * 0.65, winY);
+      ctx.lineTo(winX + winW * 1.15, plant.sillY);
+      ctx.lineTo(winX + winW * 0.15, plant.sillY);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+
+      // Floating dust motes
+      for (const m of state.dust) {
+        ctx.fillStyle = `rgba(255, 248, 220, ${m.a})`;
+        ctx.beginPath();
+        ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Dramatic spotlight / betrayal aura
+      if (state.dead || state.drama > 65) {
+        const darkAlpha = state.dead ? 0.52 : ((state.drama - 65) / 35) * 0.28;
+        ctx.fillStyle = `rgba(18, 12, 16, ${darkAlpha})`;
+        ctx.fillRect(0, 0, W, H);
+
+        // Soap-opera spotlight cone on plant
+        const spot = ctx.createRadialGradient(
+          plant.cx, plant.potTopY - 80 * plant.scale, 30,
+          plant.cx, plant.potTopY - 60 * plant.scale, 310 * plant.scale
+        );
+        spot.addColorStop(0, `rgba(255, 240, 210, ${darkAlpha * 0.65})`);
+        spot.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.fillStyle = spot;
+        ctx.fillRect(0, 0, W, H);
+      } else if (state.enlightened) {
+        const glow = ctx.createRadialGradient(
+          plant.cx, plant.potTopY - 120 * plant.scale, 20,
+          plant.cx, plant.potTopY - 120 * plant.scale, 280 * plant.scale
+        );
+        glow.addColorStop(0, "rgba(255, 226, 120, 0.42)");
+        glow.addColorStop(1, "rgba(255, 226, 120, 0)");
+        ctx.fillStyle = glow;
+        ctx.fillRect(0, 0, W, H);
+      }
+
+      // Wooden Windowsill
+      const woodGrad = ctx.createLinearGradient(0, plant.sillY, 0, H);
+      woodGrad.addColorStop(0, "#d4a678");
+      woodGrad.addColorStop(0.08, "#b98454");
+      woodGrad.addColorStop(1, "#8d5d36");
+      ctx.fillStyle = woodGrad;
+      ctx.fillRect(0, plant.sillY, W, H - plant.sillY);
+
+      ctx.fillStyle = "rgba(70, 42, 20, 0.25)";
+      ctx.fillRect(0, plant.sillY, W, 4);
+
+      // Floor puddle when missing the pot
+      if (state.floorPuddle > 0.02) {
+        const pw = (45 + state.floorPuddle * 165) * plant.scale;
+        ctx.fillStyle = TEMPS[state.temp].streamColor;
+        ctx.beginPath();
+        ctx.ellipse(plant.cx - 125 * plant.scale, plant.sillY + 11, pw, 8 + state.floorPuddle * 8, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    function drawPlantAndPot() {
+      const s = plant.scale;
+      const shiverX = state.shiverAmount > 0.05 ? Math.sin(state.time * 58) * state.shiverAmount * 5 * s : 0;
+      const cx = plant.cx + shiverX;
+
+      ctx.save();
+
+      // Contact shadow under saucer
+      ctx.fillStyle = "rgba(50, 30, 15, 0.22)";
+      ctx.beginPath();
+      ctx.ellipse(cx, plant.sillY + 3 * s, plant.potBotW * 0.78, 9 * s, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Terracotta saucer
+      ctx.fillStyle = "#b55333";
+      ctx.strokeStyle = "#7d351d";
+      ctx.lineWidth = 2 * s;
+      ctx.beginPath();
+      ctx.moveTo(cx - plant.potBotW * 0.72, plant.potBottomY - 4 * s);
+      ctx.lineTo(cx + plant.potBotW * 0.72, plant.potBottomY - 4 * s);
+      ctx.lineTo(cx + plant.potBotW * 0.60, plant.potBottomY + 10 * s);
+      ctx.lineTo(cx - plant.potBotW * 0.60, plant.potBottomY + 10 * s);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Saucer overflow water
+      if (state.saucerWater > 0.02) {
+        ctx.fillStyle = "rgba(65, 165, 225, 0.75)";
+        ctx.beginPath();
+        ctx.ellipse(cx, plant.potBottomY - 4 * s, plant.potBotW * (0.64 + state.saucerWater * 0.14), 5 * s, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Main Stem (with slight dramatic lean/droop)
+      const topShiftX = state.dead ? -26 * s : Math.sin(state.time * 2.5) * (state.serenade ? 6 * s : 1.5 * s);
+      const topY = plant.soilY - (state.dead ? 210 : 285) * s;
+
+      ctx.strokeStyle = state.dead ? "#5f4c38" : "#5a422b";
+      ctx.lineWidth = 10 * s;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(cx, plant.soilY + 6 * s);
+      ctx.quadraticCurveTo(cx + topShiftX * 0.4 - 6 * s, plant.soilY - 140 * s, cx + topShiftX, topY);
+      ctx.stroke();
+
+      // Soil mound inside pot (behind pot rim front)
+      const dryR = 132, dryG = 95, dryB = 64;
+      const wetR = 54, wetG = 35, wetB = 22;
+      const m = state.soilMoisture;
+      const sr = Math.round(dryR + (wetR - dryR) * m);
+      const sg = Math.round(dryG + (wetG - dryG) * m);
+      const sb = Math.round(dryB + (wetB - dryB) * m);
+      ctx.fillStyle = `rgb(${sr},${sg},${sb})`;
+      ctx.beginPath();
+      ctx.ellipse(cx, plant.potTopY + 7 * s, plant.potTopW * 0.46, 11 * s, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Draw Fiddle-Leaf Fig Leaves (back to front)
+      for (const l of plant.leaves) {
+        drawFiddleLeaf(cx + topShiftX * 0.35, plant.soilY, l, s);
+      }
+
+      // Terracotta Pot Body
+      const potGrad = ctx.createLinearGradient(cx - plant.potTopW * 0.5, 0, cx + plant.potTopW * 0.5, 0);
+      potGrad.addColorStop(0, "#b85535");
+      potGrad.addColorStop(0.32, "#db7652");
+      potGrad.addColorStop(1, "#9c4327");
+
+      ctx.fillStyle = potGrad;
+      ctx.strokeStyle = "#75301a";
+      ctx.lineWidth = 2.2 * s;
+      ctx.beginPath();
+      ctx.moveTo(cx - plant.potTopW * 0.46, plant.potTopY + 14 * s);
+      ctx.lineTo(cx + plant.potTopW * 0.46, plant.potTopY + 14 * s);
+      ctx.lineTo(cx + plant.potBotW * 0.5, plant.potBottomY);
+      ctx.lineTo(cx - plant.potBotW * 0.5, plant.potBottomY);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Pot Rim
+      ctx.fillStyle = "#d9734f";
+      ctx.beginPath();
+      ctx.roundRect(
+        cx - plant.potTopW * 0.52,
+        plant.potTopY - 2 * s,
+        plant.potTopW * 1.04,
+        20 * s,
+        5 * s
+      );
+      ctx.fill();
+      ctx.stroke();
+
+      // Expressive Judgmental Face on the Pot!
+      drawPotFace(cx, plant.potTopY + 62 * s, s);
+
+      // Secret Ladybug on the Pot Rim!
+      if (state.bug.active) {
+        drawLadybug(state.bug.x + shiverX, state.bug.y, s);
+      }
+
+      ctx.restore();
+    }
+
+    function drawFiddleLeaf(baseX, baseY, l, s) {
+      const sx = baseX + l.ox * s * 0.25;
+      const sy = baseY + l.oy * s + l.wilt * 26 * s;
+      const ang = l.ang + l.bend + l.wilt * (l.ox < 0 ? -0.65 : 0.65);
+      const len = l.len * s;
+      const wid = l.wid * s;
+
+      ctx.save();
+      ctx.translate(sx, sy);
+      ctx.rotate(ang);
+
+      // Petiole stem
+      ctx.strokeStyle = "#4d5e32";
+      ctx.lineWidth = 3.2 * s;
+      ctx.beginPath();
+      ctx.moveTo(-l.ox * s * 0.12, 0);
+      ctx.lineTo(14 * s, 0);
+      ctx.stroke();
+
+      // Leaf color blending (healthy green vs scorched brown vs frosted cyan vs dead olive)
+      let r = 58, g = 126, b = 68;
+      if (state.dead) { r = 112; g = 98; b = 58; }
+      r = Math.round(r + l.scorch * 110 - l.frost * 20);
+      g = Math.round(g - l.scorch * 40 + l.frost * 40);
+      b = Math.round(b - l.scorch * 35 + l.frost * 115);
+
+      // Violin-shaped Fiddle-Leaf Fig silhouette
+      ctx.fillStyle = `rgb(${r},${g},${b})`;
+      ctx.strokeStyle = state.dead ? "#4c4228" : "#254f2c";
+      ctx.lineWidth = 1.8 * s;
+
+      ctx.beginPath();
+      ctx.moveTo(10 * s, 0);
+      ctx.bezierCurveTo(18 * s, -wid * 0.36, len * 0.36, -wid * 0.22, len * 0.52, -wid * 0.32);
+      ctx.bezierCurveTo(len * 0.72, -wid * 0.56, len * 0.96, -wid * 0.42, len, 0);
+      ctx.bezierCurveTo(len * 0.96, wid * 0.42, len * 0.72, wid * 0.56, len * 0.52, wid * 0.32);
+      ctx.bezierCurveTo(len * 0.36, wid * 0.22, 18 * s, wid * 0.36, 10 * s, 0);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Midrib & side veins
+      ctx.strokeStyle = "rgba(218, 240, 195, 0.38)";
+      ctx.lineWidth = 1.4 * s;
+      ctx.beginPath();
+      ctx.moveTo(13 * s, 0);
+      ctx.lineTo(len * 0.90, 0);
+      for (let v = 0.32; v <= 0.78; v += 0.22) {
+        ctx.moveTo(len * v, 0);
+        ctx.quadraticCurveTo(len * (v + 0.08), -wid * 0.16, len * (v + 0.14), -wid * 0.26);
+        ctx.moveTo(len * v, 0);
+        ctx.quadraticCurveTo(len * (v + 0.08), wid * 0.16, len * (v + 0.14), wid * 0.26);
+      }
+      ctx.stroke();
+
+      ctx.restore();
+    }
+
+    function drawPotFace(fx, fy, s) {
+      const eyeGap = 24 * s;
+      const eyeY = fy - 6 * s;
+
+      // Cheek blush / heat flush / cold tint
+      if (state.heatAmount > 0.15) {
+        ctx.fillStyle = `rgba(235, 64, 52, ${state.heatAmount * 0.45})`;
+        ctx.beginPath();
+        ctx.arc(fx - eyeGap * 1.35, eyeY + 12 * s, 9 * s, 0, Math.PI * 2);
+        ctx.arc(fx + eyeGap * 1.35, eyeY + 12 * s, 9 * s, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (state.serenade || (state.hydration > 70 && state.drama < 30)) {
+        ctx.fillStyle = "rgba(255, 145, 150, 0.38)";
+        ctx.beginPath();
+        ctx.arc(fx - eyeGap * 1.3, eyeY + 11 * s, 8 * s, 0, Math.PI * 2);
+        ctx.arc(fx + eyeGap * 1.3, eyeY + 11 * s, 8 * s, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Track watering can spout with pupils
+      const lookDx = state.can.spoutX - fx;
+      const lookDy = state.can.spoutY - eyeY;
+      const dist = Math.hypot(lookDx, lookDy) || 1;
+      const px = (lookDx / dist) * 3.2 * s;
+      const py = (lookDy / dist) * 2.8 * s;
+
+      [-1, 1].forEach((side) => {
+        const ex = fx + side * eyeGap;
+
+        if (state.dead) {
+          // Dramatic X eyes
+          ctx.strokeStyle = "#241811";
+          ctx.lineWidth = 2.8 * s;
+          ctx.lineCap = "round";
+          ctx.beginPath();
+          ctx.moveTo(ex - 6 * s, eyeY - 6 * s);
+          ctx.lineTo(ex + 6 * s, eyeY + 6 * s);
+          ctx.moveTo(ex + 6 * s, eyeY - 6 * s);
+          ctx.lineTo(ex - 6 * s, eyeY + 6 * s);
+          ctx.stroke();
+        } else if (state.isBlinking) {
+          ctx.strokeStyle = "#241811";
+          ctx.lineWidth = 2.6 * s;
+          ctx.beginPath();
+          ctx.moveTo(ex - 7 * s, eyeY);
+          ctx.lineTo(ex + 7 * s, eyeY);
+          ctx.stroke();
+        } else {
+          const er = (8.2 + state.eyeWiden * 2.6) * s;
+          ctx.fillStyle = "#fffdf8";
+          ctx.strokeStyle = "#241811";
+          ctx.lineWidth = 1.8 * s;
+          ctx.beginPath();
+          ctx.arc(ex, eyeY, er, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+
+          // Pupil
+          ctx.fillStyle = "#1f150f";
+          ctx.beginPath();
+          ctx.arc(ex + px, eyeY + py, 3.8 * s, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Specular dot
+          ctx.fillStyle = "#fff";
+          ctx.beginPath();
+          ctx.arc(ex + px - 1.2 * s, eyeY + py - 1.2 * s, 1.3 * s, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Snobbish half-lids when judgmental & not shocked
+          if (state.eyeWiden < 0.25 && !state.enlightened) {
+            ctx.fillStyle = "#cc6a47";
+            ctx.beginPath();
+            ctx.arc(ex, eyeY, er + 0.5, Math.PI, 0);
+            ctx.fill();
+          }
+        }
+
+        // Eyebrows
+        ctx.save();
+        ctx.translate(ex, eyeY - 12 * s);
+        ctx.rotate(side * -state.browAngle);
+        ctx.strokeStyle = "#241811";
+        ctx.lineWidth = 2.8 * s;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(-8 * s, 0);
+        ctx.lineTo(8 * s, 0);
+        ctx.stroke();
+        ctx.restore();
+      });
+
+      // Snobbish golden monocle when using Sparkling Evian or Enlightened!
+      if ((state.temp === "evian" || state.enlightened) && !state.dead) {
+        const mx = fx + eyeGap;
+        ctx.strokeStyle = "#e8bc4a";
+        ctx.lineWidth = 2 * s;
+        ctx.beginPath();
+        ctx.arc(mx, eyeY, 11.5 * s, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(mx + 11 * s, eyeY + 4 * s);
+        ctx.quadraticCurveTo(mx + 16 * s, eyeY + 22 * s, mx + 8 * s, eyeY + 34 * s);
+        ctx.stroke();
+      }
+
+      // Dramatic teardrop when betrayed
+      if (state.drama > 72 || state.dead) {
+        const dropOffset = (state.time * 28) % 18;
+        ctx.fillStyle = "#6bc4ff";
+        ctx.beginPath();
+        ctx.arc(fx - eyeGap - 4 * s, eyeY + 10 * s + dropOffset * s, 3 * s, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Mouth
+      const my = fy + 16 * s;
+      ctx.strokeStyle = "#241811";
+      ctx.lineWidth = 2.5 * s;
+      ctx.lineCap = "round";
+      if (state.mouthOpen > 0.35 && !state.dead) {
+        ctx.fillStyle = "#5c1b1b";
+        ctx.beginPath();
+        ctx.ellipse(fx, my + 2 * s, 7 * s, 5.5 * state.mouthOpen * s, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      } else {
+        ctx.beginPath();
+        ctx.moveTo(fx - 12 * s, my);
+        ctx.quadraticCurveTo(fx, my + state.mouthCurve * 16 * s, fx + 12 * s, my);
+        ctx.stroke();
+      }
+    }
+
+    function drawLadybug(bx, by, s) {
+      ctx.save();
+      ctx.translate(bx, by);
+      ctx.fillStyle = "#d92b2b";
+      ctx.strokeStyle = "#1f1410";
+      ctx.lineWidth = 1.3 * s;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 6.5 * s, 5 * s, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = "#1f1410";
+      ctx.beginPath();
+      ctx.arc(state.bug.dir * 5.2 * s, 0, 2.6 * s, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(-1.5 * s, -1.5 * s, 1.1 * s, 0, Math.PI * 2);
+      ctx.arc(1.5 * s, 1.4 * s, 1.1 * s, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawWateringCan() {
+      const geom = getCanGeometry();
+      const s = geom.s;
+
+      ctx.save();
+      ctx.translate(state.can.x, state.can.y);
+      ctx.rotate(geom.rad);
+
+      // Curved Brass Handle
+      ctx.strokeStyle = "#b07c36";
+      ctx.lineWidth = 7 * s;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.arc(14 * s, -6 * s, 38 * s, -1.25, 1.35);
+      ctx.stroke();
+
+      // Long Spout (pointing left)
+      ctx.fillStyle = "#c99242";
+      ctx.strokeStyle = "#6e4c1d";
+      ctx.lineWidth = 2 * s;
+      ctx.beginPath();
+      ctx.moveTo(-24 * s, 12 * s);
+      ctx.lineTo(-64 * s, -22 * s);
+      ctx.lineTo(-58 * s, -31 * s);
+      ctx.lineTo(-18 * s, -4 * s);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Spout Rose (Sprinkler Head)
+      ctx.fillStyle = "#e3b362";
+      ctx.beginPath();
+      ctx.ellipse(-65 * s, -28 * s, 7 * s, 11 * s, -0.65, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Can Body (Copper-Gold Vintage Cylinder)
+      const canGrad = ctx.createLinearGradient(-28 * s, 0, 28 * s, 0);
+      canGrad.addColorStop(0, "#b87b33");
+      canGrad.addColorStop(0.35, "#e6b465");
+      canGrad.addColorStop(1, "#9c6222");
+      ctx.fillStyle = canGrad;
+      ctx.beginPath();
+      ctx.roundRect(-28 * s, -24 * s, 56 * s, 54 * s, 9 * s);
+      ctx.fill();
+      ctx.stroke();
+
+      // Temperature color band on can
+      ctx.fillStyle = TEMPS[state.temp].dropColor;
+      ctx.fillRect(-26 * s, 8 * s, 52 * s, 8 * s);
+
+      // Interactive tilt grip badge on back of handle
+      ctx.fillStyle = "#fffdf6";
+      ctx.strokeStyle = "#6e4c1d";
+      ctx.lineWidth = 1.8 * s;
+      ctx.beginPath();
+      ctx.arc(48 * s, -12 * s, 9 * s, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = "#6e4c1d";
+      ctx.font = `bold ${Math.round(9 * s)}px sans-serif`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText("↻", 48 * s, -12 * s);
+
+      ctx.restore();
+    }
+
+    function drawParticles() {
+      // Water droplets
+      for (const d of state.drops) {
+        ctx.fillStyle = d.color;
+        ctx.beginPath();
+        ctx.ellipse(d.x, d.y, d.r * 0.72, d.r * 1.4, Math.atan2(d.vy, d.vx) - Math.PI / 2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Splashes
+      for (const sp of state.splashes) {
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, sp.a);
+        ctx.fillStyle = sp.color;
+        ctx.beginPath();
+        ctx.arc(sp.x, sp.y, sp.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // Steam plumes
+      for (const st of state.steams) {
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, st.a);
+        ctx.fillStyle = "#ffffff";
+        ctx.beginPath();
+        ctx.arc(st.x, st.y, st.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // Serenade musical notes
+      for (const n of state.notes) {
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, n.a);
+        ctx.fillStyle = "#2f5e39";
+        ctx.font = `bold ${Math.round(20 * plant.scale)}px Georgia, serif`;
+        ctx.fillText(n.glyph, n.x, n.y);
+        ctx.restore();
+      }
+    }
+
+    function render() {
+      ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+      ctx.clearRect(0, 0, W, H);
+      drawBackground();
+      drawPlantAndPot();
+      drawParticles();
+      drawWateringCan();
+    }
+
+    // =========================================================
+    // 8. MAIN LOOP
+    // =========================================================
+    initLeaves();
+    layout();
+    initDust();
+    updateHUD();
+
+    window.addEventListener("resize", () => {
+      layout();
+      initDust();
+    });
+
+    let lastTime = performance.now();
+    function tick(now) {
+      const dt = Math.min(0.05, (now - lastTime) / 1000);
+      lastTime = now;
+      update(dt);
+      render();
+      requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+  })();
+  </script>
+
+<script>window.__BORED_AI_SLUG__="judgmental-plant-watering";</script>
+<script src="report-widget.js"></script>
+</body>
+</html>
